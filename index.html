@@ -10,6 +10,11 @@
   <h1>Language Evolution Simulation</h1>
   <p>with <a href="https://www.wikiwand.com/en/Agent-based_model">Agent Based Models</a>
   - <a href="http://github.com/fatiherikli/language-evolution-simulation">Source code on github</a></p>
+  <div class="controls">
+    <button id="pause-btn">Pause</button>
+    <button id="reset-btn">Reset</button>
+    <label>Speed: <input type="range" id="speed-slider" min="50" max="1000" value="300" step="50"><span id="speed-value">300</span>ms</label>
+  </div>
   <svg id="canvas" xmlns="http://www.w3.org/2000/svg" width="510" height="420"></svg>
   <div class="info">
     <div id="stats"></div>
@@ -58,6 +63,27 @@
   );
 
   simulation.run();
+
+  // Wire up controls
+  var pauseBtn = document.getElementById('pause-btn');
+  var resetBtn = document.getElementById('reset-btn');
+  var speedSlider = document.getElementById('speed-slider');
+  var speedValue = document.getElementById('speed-value');
+
+  pauseBtn.addEventListener('click', function () {
+    var paused = simulation.togglePause();
+    pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+  });
+
+  resetBtn.addEventListener('click', function () {
+    simulation.reset();
+  });
+
+  speedSlider.addEventListener('input', function () {
+    var value = parseInt(speedSlider.value, 10);
+    speedValue.textContent = value;
+    simulation.setSpeed(value);
+  });
 </script>
 
 <script>

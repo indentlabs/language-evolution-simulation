@@ -37,11 +37,11 @@ Word.random = function (length, island) {
 
 Word.prototype.compoundWith = function (wordInstance, island) {
   var left = this.word.slice(
-    Math.floor(this.word.length / 2)
+    0, Math.floor(this.word.length / 2)
   );
 
-  var right = this.word.slice(
-    Math.floor(this.word.length / 2)
+  var right = wordInstance.word.slice(
+    Math.floor(wordInstance.word.length / 2)
   );
 
   var infix = (

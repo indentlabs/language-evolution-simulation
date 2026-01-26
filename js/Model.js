@@ -36,5 +36,19 @@ Model.prototype.step = function () {
   this.agents.forEach(function (agent) {
     agent.step();
   });
+};
 
+Model.prototype.reset = function () {
+  this.iteration = -1;
+  this.islands = [];
+  this.agents = [];
+  this.eventLog = new EventLog();
+  this.counter = new Counter();
+
+  // Reset agent ID counter
+  __agentIdCounter__ = 0;
+
+  window.__COUNTER__ = this.counter;
+
+  this.setup();
 };
