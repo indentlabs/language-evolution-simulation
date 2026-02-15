@@ -1,8 +1,10 @@
+var __agentIdCounter__ = 0;
+
 function Agent(island, model, eventLog, counter) {
   this.island = island;
   this.position = null;
   this.model = model;
-  this.id = Math.random();
+  this.id = 'agent_' + (++__agentIdCounter__) + '_' + Date.now().toString(36);
   this.state = Agent.LIVE;
   this.inbox = null;
   this.eventLog = eventLog;
@@ -69,8 +71,8 @@ Agent.prototype.step = function () {
     return (
       neighborhoodCells.filter(function (neighborhood) {
         return (
-          neighborhood[0] == cell[0] &&
-          neighborhood[1] == cell[1]
+          neighborhood[0] === cell[0] &&
+          neighborhood[1] === cell[1]
         );
       }).length > 0
     );
@@ -78,8 +80,8 @@ Agent.prototype.step = function () {
     return (
       neighborhoodAgents.filter(function (agent) {
         return (
-          agent.position[0] == cell[0] &&
-          agent.position[1] == cell[1]
+          agent.position[0] === cell[0] &&
+          agent.position[1] === cell[1]
         );
       }).length === 0
     );

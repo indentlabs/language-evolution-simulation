@@ -2,6 +2,8 @@ function Simulation(canvas, model) {
   this.canvas = canvas;
   this.model = model;
   this.gridPixelSize = 10;
+  this.paused = false;
+  this.frameInterval = 300;
 
   model.eventLog.onUpdate(
     this.onEventLogUpdate.bind(this)
@@ -9,6 +11,41 @@ function Simulation(canvas, model) {
 
   window.__MODEL__ = model;
 }
+
+Simulation.prototype.pause = function () {
+  this.paused = true;
+};
+
+Simulation.prototype.resume = function () {
+  this.paused = false;
+};
+
+Simulation.prototype.togglePause = function () {
+  this.paused = !this.paused;
+  return this.paused;
+};
+
+Simulation.prototype.setSpeed = function (intervalMs) {
+  this.frameInterval = intervalMs;
+};
+
+Simulation.prototype.reset = function () {
+  // Clear the canvas except for islands and bridges
+  var circles = this.canvas.querySelectorAll('circle');
+  for (var i = 0; i < circles.length; i++) {
+    circles[i].remove();
+  }
+
+  // Clear event log
+  var eventLog = document.getElementById('event-log');
+  while (eventLog.firstChild) {
+    eventLog.removeChild(eventLog.firstChild);
+  }
+
+  // Reset the model
+  this.model.reset();
+  this.renderStats();
+};
 
 Simulation.prototype.tick = function () {
   this.model.step();
@@ -21,14 +58,18 @@ Simulation.prototype.run = function () {
   this.drawBridges();
   this.renderStats();
 
-  var request = function () {
-    requestAnimationFrame(function () {
-      this.tick();
-      setTimeout(request, 300);
-    }.bind(this));
-  }.bind(this);
+  var self = this;
+  var lastFrameTime = 0;
 
-  request();
+  var animate = function (currentTime) {
+    if (!self.paused && currentTime - lastFrameTime >= self.frameInterval) {
+      self.tick();
+      lastFrameTime = currentTime;
+    }
+    requestAnimationFrame(animate);
+  };
+
+  requestAnimationFrame(animate);
 };
 
 Simulation.prototype.drawAgents = function () {
@@ -156,6 +197,8 @@ Simulation.prototype.colorizeWord = function (instance) {
   return span;
 };
 
+Simulation.MAX_EVENT_LOG_ENTRIES = 100;
+
 Simulation.prototype.onEventLogUpdate = function (event, instance) {
   var eventLogElement = document.getElementById('event-log');
   var logEntry = document.createElement('li');
@@ -175,6 +218,11 @@ Simulation.prototype.onEventLogUpdate = function (event, instance) {
     logEntry.appendChild(fragment);
   }
   eventLogElement.insertBefore(logEntry, eventLogElement.firstChild);
+
+  // Limit event log to prevent memory leak
+  while (eventLogElement.children.length > Simulation.MAX_EVENT_LOG_ENTRIES) {
+    eventLogElement.removeChild(eventLogElement.lastChild);
+  }
 
   this.renderStats();
 };

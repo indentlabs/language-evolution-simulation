@@ -14,7 +14,7 @@ function attributeGetter(attr) {
 
 function isEqual(value) {
   return function (item) {
-    return item == value;
+    return item === value;
   };
 }
 
